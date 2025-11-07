@@ -1,4 +1,5 @@
 version: '2.1'
+
 orbs:
   node: circleci/node@5.1.0
 
@@ -9,7 +10,7 @@ defaults: &defaults
 
 prepare_venv: &prepare_venv
   run:
-    name: Create venv
+    name: Create virtual environment
     command: |
       python -m venv venv
       source venv/bin/activate
@@ -23,26 +24,22 @@ jobs:
           path: ~/project/
       - node/install:
           node-version: '20.9'
-      - run: node --version 
-      - run: npm i -g @railway/cli
+      - run:
+          name: Verify Node version
+          command: node --version
+      - run:
+          name: Install Railway CLI
+          command: npm i -g @railway/cli
       - run:
           name: Deploy to Railway App
           command: |
             cd bankchurn-api
-            railway up --service=pacific-clarity
-            railway up --detach
-
-
-tags_only: &tags_only
-  filters:
-    branches:
-      ignore: /.*/
-    tags:
-      only: /^.*/
+            echo "Desplegando servicio en Railway..."
+            railway whoami || true
+            railway up --service=taller8-integracion-despliegue --verbose
 
 workflows:
-  version: 1
-  deploy_pipeline:
+  deploy:
     jobs:
       - deploy_app_to_railway:
           filters:
